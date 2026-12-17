@@ -1,0 +1,63 @@
+/* 우리 차 어디? — 오프라인(지하주차장)에서도 화면이 열리도록 하는 최소 서비스워커 */
+var CACHE = "up-parking-v1";
+var ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./icon.svg",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./icon-180.png"
+];
+
+self.addEventListener("install", function (e) {
+  e.waitUntil(
+    caches.open(CACHE).then(function (c) {
+      return c.addAll(ASSETS);
+    }).then(function () {
+      return self.skipWaiting();
+    })
+  );
+});
+
+self.addEventListener("activate", function (e) {
+  e.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.map(function (k) {
+        return k === CACHE ? null : caches.delete(k);
+      }));
+    }).then(function () {
+      return self.clients.claim();
+    })
+  );
+});
+
+self.addEventListener("fetch", function (e) {
+  var req = e.request;
+  if (req.method !== "GET") return;
+
+  // 화면(문서)은 항상 최신을 먼저 받고, 실패하면 캐시로 연다
+  if (req.mode === "navigate") {
+    e.respondWith(
+      fetch(req).then(function (res) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) {
+          c.put("./index.html", copy);
+        });
+        return res;
+      }).catch(function () {
+        return caches.match("./index.html").then(function (r) {
+          return r || caches.match("./");
+        });
+      })
+    );
+    return;
+  }
+
+  // 아이콘·manifest 등은 캐시 우선, 없으면 네트워크
+  e.respondWith(
+    caches.match(req).then(function (hit) {
+      return hit || fetch(req);
+    })
+  );
+});

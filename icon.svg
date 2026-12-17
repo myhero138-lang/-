@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="우리 차 어디?">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#26513f"/>
+      <stop offset="1" stop-color="#17362b"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#g)"/>
+  <path fill="#f7faf2" transform="translate(138.76 384) scale(0.190903 -0.190903)"
+        d="M871 944Q871 1104 811.5 1167.5Q752 1231 602 1231H523V636H606Q745 636 808.0 706.0Q871 776 871 944ZM523 526V100L746 73V0H48V73L207 100V1242L35 1268V1341H626Q911 1341 1052.0 1245.5Q1193 1150 1193 946Q1193 526 703 526Z"/>
+</svg>
