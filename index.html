@@ -1248,6 +1248,7 @@
     pillarClear.classList.toggle("show", hasText);
     pillarField.classList.toggle("has-clear", hasText);
     pillarSave.classList.toggle("dirty", clean !== (state.pillar || ""));
+    pillarSave.disabled = clean === (state.pillar || "");
   });
   pillarInput.addEventListener("keydown", function(e){
     if (e.key === "Enter") { e.preventDefault(); commitPillar(); }
@@ -1320,7 +1321,9 @@
   }
   noteInput.addEventListener("input", function(){
     autoGrow();
-    noteSave.classList.toggle("dirty", noteInput.value.trim() !== (state.note || ""));
+    var dirty = noteInput.value.trim() !== (state.note || "");
+    noteSave.classList.toggle("dirty", dirty);
+    noteSave.disabled = !dirty;
   });
   noteSave.addEventListener("click", function(){
     var v = noteInput.value.trim();
