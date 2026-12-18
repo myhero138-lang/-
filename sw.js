@@ -1,9 +1,10 @@
 /* 우리 차 어디? — 오프라인(지하주차장)에서도 화면이 열리도록 하는 최소 서비스워커 */
-var CACHE = "up-parking-v1";
+var CACHE = "up-parking-v2";
 var ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
+  "./prugio-signature.png",
   "./icon.svg",
   "./icon-192.png",
   "./icon-512.png",

@@ -115,18 +115,15 @@
     gap:12px;
     padding:24px 2px 20px;
   }
-  .wordmark{
-    display:flex;
-    align-items:center;
-    gap:8px;
-    font-family:var(--serif);
-    font-size:23px;
-    letter-spacing:.15em;
-    font-weight:500;
-    color:var(--wordmark);
-    line-height:1;
+  .wordmark-img{
+    display:block;
+    width:174px;
+    max-width:100%;
+    height:auto;
   }
-  .mark{width:22px;height:22px;flex:none;color:currentColor;opacity:.95}
+  @media (prefers-color-scheme: dark){
+    .wordmark-img{filter:brightness(0) invert(1) sepia(1) saturate(1.1) hue-rotate(30deg) brightness(.85)}
+  }
   .brand-sub{
     margin:7px 0 0;
     font-size:11px;
@@ -755,14 +752,7 @@
 
   <header class="brand">
     <div>
-      <div class="wordmark">
-        PRUGIO
-        <svg class="mark" viewBox="0 0 28 28" aria-hidden="true">
-          <circle cx="14" cy="14" r="12" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".8"/>
-          <path d="M14 23.2c0-6.4 2.7-10.8 7.6-13-.3 6.8-3.2 11.1-7.6 13z" fill="currentColor"/>
-          <path d="M13.3 23C13.3 16.6 10.6 12.2 5.7 10c.3 6.8 3.2 11.1 7.6 13z" fill="currentColor" opacity=".5"/>
-        </svg>
-      </div>
+      <img class="wordmark-img" src="prugio-signature.png" alt="PRUGIO" width="466" height="83">
       <p class="brand-sub">문수로 푸르지오 어반피스</p>
     </div>
     <span class="badge"><span class="p">P</span>PARKING</span>
