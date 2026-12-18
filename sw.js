@@ -1,5 +1,5 @@
 /* 우리 차 어디? — 오프라인(지하주차장)에서도 화면이 열리도록 하는 최소 서비스워커 */
-var CACHE = "up-parking-v2";
+var CACHE = "up-parking-v3";
 var ASSETS = [
   "./",
   "./index.html",
@@ -14,7 +14,10 @@ var ASSETS = [
 self.addEventListener("install", function (e) {
   e.waitUntil(
     caches.open(CACHE).then(function (c) {
-      return c.addAll(ASSETS);
+      // 설치 시에는 브라우저 HTTP 캐시를 건너뛰고 새 파일을 받는다 (갱신 직후 묵은 로고·화면이 캐시에 들어가는 것 방지)
+      return c.addAll(ASSETS.map(function (u) {
+        return new Request(u, { cache: "reload" });
+      }));
     }).then(function () {
       return self.skipWaiting();
     })

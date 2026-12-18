@@ -82,7 +82,7 @@ with sync_playwright() as p:
     caches = page.evaluate("caches.keys()")
     print("caches:", caches)
     cached = page.evaluate("""async () => {
-        const c = await caches.open('up-parking-v2');
+        const c = await caches.open('up-parking-v3');
         return (await c.keys()).map(r => new URL(r.url).pathname);
     }""")
     print("cached files:", cached)
