@@ -36,6 +36,8 @@ with sync_playwright() as p:
     print("title:", page.title())
     print("secure context:", page.evaluate("window.isSecureContext"))
     print("manifest link:", page.evaluate("document.querySelector('link[rel=manifest]').href"))
+    print("og meta:", page.evaluate("""() => Object.fromEntries(['og:url','og:image'].map(p => [p, document.querySelector(`meta[property=\"${p}\"]`)?.content]))"""))
+    print("twitter:image:", page.evaluate("document.querySelector('meta[name=\"twitter:image\"]')?.content"))
     page.screenshot(path="shots/1-empty.png", full_page=True)
 
     # 층 B3 + 기둥 A-3
@@ -82,7 +84,7 @@ with sync_playwright() as p:
     caches = page.evaluate("caches.keys()")
     print("caches:", caches)
     cached = page.evaluate("""async () => {
-        const c = await caches.open('up-parking-v3');
+        const c = await caches.open('up-parking-v4');
         return (await c.keys()).map(r => new URL(r.url).pathname);
     }""")
     print("cached files:", cached)
