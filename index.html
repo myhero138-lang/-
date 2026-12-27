@@ -875,12 +875,12 @@
   <section class="block">
     <div class="block-head">
       <h2>주차 시간</h2>
-      <span class="hint" id="timeHint">층·기둥을 누르면 자동 기록</span>
+      <span class="hint" id="timeHint">층·기둥을 누르면 자동 저장</span>
     </div>
     <div class="time-card empty" id="timeCard">
       <div class="time-main">
         <span class="time-value" id="timeValue">아직 기록 없음</span>
-        <span class="time-sub" id="timeSub">층이나 기둥을 누르면 현재 시각이 기록돼요</span>
+        <span class="time-sub" id="timeSub">층이나 기둥을 누르면 현재 시각이 자동 저장돼요</span>
       </div>
       <button class="mini-btn" id="timeEditBtn" type="button">수정</button>
     </div>
@@ -928,9 +928,9 @@
       이렇게 쓰면 더 빨라요
     </summary>
     <ul>
-      <li>층만 눌러도 주차 기록이 저장되고, 시간이 비어 있으면 지금 시각이 자동으로 찍혀요.</li>
+      <li>층이나 기둥을 누를 때마다 지금 시각으로 주차 시간이 자동 저장돼요.</li>
       <li>기둥 번호는 <b>A-1 ~ B-10</b> 버튼을 누르면 별도 저장 없이 바로 저장되고, 같은 버튼을 한 번 더 누르면 해제돼요.</li>
-      <li>기둥을 먼저 누르면 주차 시각도 지금 시각으로 함께 찍혀요. A·B 밖의 기둥은 <b>기타 기둥 직접 입력</b>에서 적을 수 있어요.</li>
+      <li>A·B 밖의 기둥은 <b>기타 기둥 직접 입력</b>에서 적을 수 있어요.</li>
       <li>주차 시간은 <b>수정</b>에서 10분 단위로 맞출 수 있어요.</li>
       <li><b>차 뺐어요</b>를 잘못 눌렀다면 뜨는 안내에서 <b>되돌리기</b>를 누르면 그대로 복구돼요.</li>
       <li><b>위치 공유</b>를 누르면 저장된 주차 정보가 글로 떠요. <b>복사</b>를 눌러 카톡에 붙여넣거나, 공유 앱으로 바로 보낼 수 있어요.</li>
@@ -1126,8 +1126,8 @@
     } else {
       timeCard.classList.add("empty");
       timeValue.textContent = "아직 기록 없음";
-      timeSub.textContent = "층이나 기둥을 누르면 현재 시각이 기록돼요";
-      timeHint.textContent = "층·기둥을 누르면 자동 기록";
+      timeSub.textContent = "층이나 기둥을 누르면 현재 시각이 자동 저장돼요";
+      timeHint.textContent = "층·기둥을 누르면 자동 저장";
     }
     timeEditBtn.textContent = !timeEditor.hidden ? "닫기" : (state.time ? "수정" : "직접 입력");
   }
@@ -1184,14 +1184,14 @@
     var btn = e.target.closest(".floor");
     if (!btn) return;
     var f = btn.getAttribute("data-floor");
+    var now = new Date();
     save("floor", f);
-    var addedTime = false;
-    if (!state.time) { save("time", new Date().toISOString()); addedTime = true; }
+    save("time", now.toISOString());
     renderAll();
     heroFloor.classList.remove("pop");
     void heroFloor.offsetWidth;
     heroFloor.classList.add("pop");
-    showToast(floorLabel(f) + "에 주차했어요" + (addedTime ? " · 지금 시각 기록" : ""));
+    showToast(floorLabel(f) + "에 주차했어요 · " + fmtTime(now) + " 저장");
   });
 
   /* ── 기둥 번호 버튼 (누르면 바로 저장) ── */
@@ -1208,17 +1208,17 @@
         showToast("기둥 번호를 해제했어요");
         return;
       }
+      var now = new Date();
       save("pillar", v);
-      var addedTime = false;
-      if (!state.time) { save("time", new Date().toISOString()); addedTime = true; }
+      save("time", now.toISOString());
       renderAll();
       heroFloor.classList.remove("pop");
       void heroFloor.offsetWidth;
       heroFloor.classList.add("pop");
       if (!state.floor) {
-        showToast("기둥 " + v + (addedTime ? " · 지금 시각 기록" : "") + " · 층도 골라주세요");
+        showToast("기둥 " + v + " · " + fmtTime(now) + " 저장 · 층도 골라주세요");
       } else {
-        showToast(floorLabel(state.floor) + " · 기둥 " + v + " 저장했어요" + (addedTime ? " · 지금 시각 기록" : ""));
+        showToast(floorLabel(state.floor) + " · 기둥 " + v + " · " + fmtTime(now) + " 저장");
       }
     });
   });
@@ -1252,14 +1252,18 @@
   });
   function commitPillar(){
     var v = normalizePillar(pillarInput.value);
+    var changed = v !== (state.pillar || "");
     save("pillar", v || null);
     pillarInput.value = v;
     pillarInput.blur();
-    var addedTime = false;
-    if (v && !state.time) { save("time", new Date().toISOString()); addedTime = true; }
+    var updatedTime = null;
+    if (v && (changed || !state.time)) {
+      updatedTime = new Date();
+      save("time", updatedTime.toISOString());
+    }
     renderAll();
     showToast(v
-      ? "기둥 " + v + " 저장했어요" + (addedTime ? " · 지금 시각 기록" : "")
+      ? "기둥 " + v + (updatedTime ? " · " + fmtTime(updatedTime) + " 저장" : " 저장했어요")
       : "기둥 번호를 지웠어요");
   }
   pillarSave.addEventListener("click", commitPillar);
